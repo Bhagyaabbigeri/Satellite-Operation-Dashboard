@@ -1,5 +1,7 @@
 # 🛰️ SATELLITE OPERATION DASHBOARD
 
+**Author:** Bhagyashree Reddy
+
 A **100% read-only**, in-memory Python + Streamlit operations console for multi-satellite pass planning, ground-station bottleneck simulation, housekeeping telemetry quality auditing, limit-violation monitoring, read-only telecommand reference, and shift handover reporting.
 
 Built in [app.py](app.py) around deterministic mission replay (`DEFAULT_REPLAY_UTC = 2026-09-14 00:00:00 UTC` with a `0–48 h` offset slider) and strict non-mutating I/O: all input datasets are loaded read-only, processed in memory via `@st.cache_data` / `@st.cache_resource`, and never modified on disk.
