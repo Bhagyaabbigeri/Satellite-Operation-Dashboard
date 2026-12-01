@@ -1,0 +1,15 @@
+# Python bytecode & virtual environments
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# OS metadata files
+.DS_Store
+Thumbs.db
+
+# Keep exported dashboard tab PDFs tracked
+!docs/tabs/*.pdf

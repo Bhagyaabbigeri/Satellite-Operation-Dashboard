@@ -1,0 +1,32 @@
+name,subsystem,args,description,hazard_level,requires_two_person
+NOOP,OBC,,No operation. Increments the command accept counter.,0,false
+PING,COMMS,,Echo request. Spacecraft replies with ACK and on-board time.,0,false
+GET_HK,OBC,set:enum[BASIC|FULL],Status request: send one housekeeping snapshot on VC0.,0,false
+GET_TIME,OBC,,Read back on-board time and its offset from ground UTC.,0,false
+TIME_SYNC,OBC,utc:iso8601,Set on-board time to an absolute UTC value.,1,false
+TIME_ADJUST,OBC,delta_ms:int[-10000..10000],"Add delta_ms to on-board time (relative correction, applied each time it is executed).",1,false
+GET_SCHEDULE,OBC,,Read back the on-board time-tagged command schedule.,0,false
+TM_DUMP,OBC,start_utc:iso8601; end_utc:iso8601; vc:int[0..3],Dump stored housekeeping telemetry recorded between start_utc and end_utc on virtual channel vc. end_utc must be after start_utc.,0,false
+EVENT_LOG_DUMP,OBC,since_utc:iso8601,"Dump the on-board event log (FDIR actions, mode changes, resets) since since_utc.",0,false
+BEACON_RATE,COMMS,period_s:int[10..300],Set the S-band beacon period.,0,false
+SET_UPLINK_WINDOW,COMMS,station:str; start_utc:iso8601; end_utc:iso8601,Tell the receiver when to expect uplink from a station (station name as in ground_stations.csv).,0,false
+TX_ON,COMMS,band:enum[S|X],Switch a transmitter on.,1,false
+TX_OFF,COMMS,band:enum[S|X],Switch a transmitter off.,1,false
+DOWNLINK_START,COMMS,station:str; max_duration_s:int[1..900],Start X-band payload data downlink to a station. X-band transmitter must be ON and the spacecraft pointed at the station.,1,false
+DOWNLINK_STOP,COMMS,,Stop the current X-band payload data downlink.,0,false
+PAYLOAD_ON,PAYLOAD,,"Power the payload on, to STANDBY.",1,false
+PAYLOAD_OFF,PAYLOAD,,Power the payload off.,0,false
+PAYLOAD_CAPTURE_START,PAYLOAD,target_id:str; duration_s:int[10..300],Start an imaging capture. Payload must be in STANDBY and the spacecraft settled at nadir.,1,false
+PAYLOAD_CAPTURE_STOP,PAYLOAD,,Stop the current capture early.,0,false
+ADCS_POINT_NADIR,ADCS,,Slew to nadir pointing (slew takes 90 s).,0,false
+ADCS_POINT_TARGET,ADCS,lat_deg:float[-90..90]; lon_deg:float[-180..180],Slew to point at a ground location off-nadir (slew takes 90 s).,1,false
+ADCS_POINT_GS,ADCS,station:str,Slew to track a ground station for downlink (slew takes 90 s).,1,false
+HEATER_SET,THERMAL,zone:enum[BATT|PAY|PROP]; state:enum[AUTO|ON|OFF],Set a heater zone to thermostat control (AUTO) or force it ON or OFF.,1,false
+PWR_SWITCH,EPS,line:enum[HTR_BATT|HTR_PAY|PAYLOAD|XTX|ADCS_RW]; state:enum[ON|OFF],Open or close a power distribution switch. Removes power regardless of the controlling software.,2,true
+MODE_SAFE,OBC,,"Command transition to SAFE mode (payload off, sun pointing).",1,false
+MODE_NOMINAL,OBC,,Command transition from SAFE to NOMINAL mode.,1,false
+OBC_RESET,OBC,type:enum[SOFT|HARD],Reboot the on-board computer. Spacecraft enters SAFE mode after boot.,2,true
+FDIR_ENABLE,OBC,rule:str,Enable an on-board FDIR rule (or ALL).,1,false
+FDIR_DISABLE,OBC,rule:str,Disable an on-board FDIR rule (or ALL). The spacecraft will no longer protect itself against that failure.,2,true
+STORAGE_CLEAR,OBC,partition:enum[PAYLOAD|TM|ALL],Irreversibly erase a mass-memory partition.,2,true
+SET_LIMIT,OBC,param:str; level:enum[yellow_low|yellow_high|red_low|red_high]; value:float,Change an on-board monitoring limit.,1,false
