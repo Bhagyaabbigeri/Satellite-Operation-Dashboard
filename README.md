@@ -156,6 +156,29 @@ TLE / Ground Stations / Telemetry / Limits / Command Dictionary
                     Browser or Markdown export
 ```
 
+### Monitoring Real-Time Operations Using Input Files
+
+#### Deterministic Mission Replay Concept
+
+The Mission Replay Clock starts at **2026-09-14 00:00 UTC** and advances deterministically across the 48-hour mission window using the **0–48 h** replay-offset slider. It provides an offline operational replay of real-time flight-controller monitoring workflows, allowing an operator to practice pass monitoring, anomaly triage, and shift handovers without a live ground-antenna downlink.
+
+#### Input-File-to-Live-Feed Mapping
+
+| Input File | Live Ground-Segment Equivalent | How Operations Are Monitored |
+|---|---|---|
+| `tle.txt` | Live ephemeris / NORAD TLE feed | Tracks TLE epoch staleness (`> 24 h` warning, `> 48 h` critical), propagates SGP4 orbits, and clones elements to stress-test constellation scaling. |
+| `ground_stations.csv` | Ground-antenna network configuration | Computes AOS/LOS and maximum-elevation windows with station elevation masks, while flagging hard overlaps, `< 5 min` turnarounds, and estimated dropped passes. |
+| `telemetry_48h.csv` | Live 10 s spacecraft housekeeping downlink | Replays 48 hours of spacecraft health data in memory to detect duplicate packets, out-of-order timestamps, `> 20 s` gaps, frozen analog channels, and eclipse battery recovery. |
+| `tm_limits.yaml` | Flight rules & limit-monitoring database | Applies Yellow/Red thresholds with 3-sample persistence to distinguish sustained subsystem anomalies from single-sample noise and overlays limit lines on charts. |
+| `command_dictionary.csv` + built-in SOP | Mission command catalog & contingency runbook | Provides read-only pre-pass command-parameter verification, hazard tiers (`0–3`), two-person concurrence flags, and abort/escalation checks. |
+
+#### Shift Monitoring Workflow
+
+1. Verify orbital freshness (`tle.txt`) and upcoming station contacts and bottlenecks (`ground_stations.csv`).
+2. Audit housekeeping quality (`telemetry_48h.csv`), triage sustained Yellow/Red alarms (`tm_limits.yaml`), and check eclipse power balance.
+3. Cross-check relevant telecommand constraints, hazard tiers, and abort/escalation criteria (`command_dictionary.csv` + Contingency SOP).
+4. Aggregate replay status and session-only notes into a Shift Handover Markdown report for the incoming crew.
+
 ### Analysis rules
 
 | Feature | Implementation |
